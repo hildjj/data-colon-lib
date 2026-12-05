@@ -7,7 +7,7 @@
  */
 export function asciiToUint8Array(str: string): Uint8Array {
   return Uint8Array.from(str, (cu, i) => {
-    const cp = cu.codePointAt(0);
+    const cp = cu.codePointAt(0) as number;
     if (cp > 255) {
       throw new Error(`Invalid ASCII-encoded string at code unit ${i}: ${cp} "${cu}"`);
     }

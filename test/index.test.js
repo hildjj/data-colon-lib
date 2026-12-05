@@ -1,6 +1,6 @@
 import {DataURL, dataURL} from '../lib/index.js';
 import {asciiToUint8Array} from '../lib/utils.js';
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import test from 'node:test';
 
