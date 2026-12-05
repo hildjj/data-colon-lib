@@ -1,12 +1,11 @@
-/* eslint-disable @typescript-eslint/no-unnecessary-type-conversion */
 import type {DataOptions, MediaType, StringEncoding} from './types.js';
+import {type SyntaxError, parse as grammarParse} from './grammar.js';
 import {
   base64ToUint8Array,
   stringToUint8Array,
   uint8ArrayToBase64,
 } from 'uint8array-extras';
 import {asciiToUint8Array} from './utils.js';
-import {parse as grammarParse} from './grammar.js';
 
 export type {DataOptions, MediaType, StringEncoding} from './types.js';
 
@@ -40,7 +39,7 @@ for (const c of '0123456789-_.!~*\'();/?:@&=+$,') {
 export class DataURL {
   public data: Uint8Array;
   public base64: boolean;
-  #mediatype: MediaType;
+  #mediatype: MediaType | undefined = undefined;
 
   public constructor(data: Uint8Array | string = '', opts: string | DataOptions = {}) {
     if (typeof opts === 'string') {
@@ -63,7 +62,7 @@ export class DataURL {
     }
   }
 
-  public get mediaType(): MediaType {
+  public get mediaType(): MediaType | undefined {
     return this.#mediatype;
   }
 
@@ -78,7 +77,8 @@ export class DataURL {
         mediaType: parsed.mediaType,
         base64: parsed.base64,
       });
-    } catch (e) {
+    } catch (f) {
+      const e = f as SyntaxError;
       if (typeof e.format === 'function') {
         e.message = e.format([{source: SOURCE, text}]);
       }
@@ -97,7 +97,8 @@ export class DataURL {
   }
 
   private static _toBuffer(
-    data: Uint8Array | string, encoding: StringEncoding
+    data: Uint8Array | string,
+    encoding: StringEncoding | undefined
   ): Uint8Array {
     if (data instanceof Uint8Array) {
       // Ignore encoding, convert Buffer inputs to plain Uint8Array.
@@ -121,9 +122,9 @@ export class DataURL {
   }
 
   public mediaTypeString(): string {
-    let ret = `${this.#mediatype.type}/${this.#mediatype.subtype}`;
-    if (this.#mediatype.parameters) {
-      for (const [k, v] of Object.entries(this.#mediatype.parameters)) {
+    let ret = `${this.#mediatype?.type}/${this.#mediatype?.subtype}`;
+    if (this.#mediatype?.parameters) {
+      for (const [k, v] of Object.entries(this.#mediatype?.parameters)) {
         ret += `;${k}=${v}`;
       }
     }
